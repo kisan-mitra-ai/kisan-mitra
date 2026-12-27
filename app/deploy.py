@@ -34,7 +34,7 @@ def build() -> None:
     shutil.rmtree(BUILD, ignore_errors=True)
     skip = shutil.ignore_patterns("__pycache__", "evaluate.py", "samples.py")
     shutil.copytree(PROJECT / "src", BUILD / "src", ignore=skip)
-    shutil.copytree(PROJECT.parent / "src" / "common", BUILD / "common", ignore=skip)
+    shutil.copytree(PROJECT / "common", BUILD / "common", ignore=skip)
     for name in ("app.py", "README.md", "requirements.txt"):
         shutil.copy(PROJECT / "app" / name, BUILD / name)
     # The classifier looks for its weights here, as in the repo.
@@ -83,7 +83,7 @@ def upload() -> None:
         repo_type="space",
         folder_path=BUILD,
         delete_patterns="*",
-        commit_message="Deploy ai-journey 09-kisan-mitra",
+        commit_message="Deploy kisan-mitra",
     )
     print("uploaded", commit.oid[:8], f"to https://huggingface.co/spaces/{SPACE}")
 

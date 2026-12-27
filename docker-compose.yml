@@ -11,8 +11,8 @@ x-logging: &logging
 services:
   gateway:
     build:
-      context: ..
-      dockerfile: 09-kisan-mitra/api/Dockerfile
+      context: .
+      dockerfile: api/Dockerfile
       args:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
     image: kisan-mitra-gateway
@@ -30,8 +30,8 @@ services:
 
   bot:
     build:
-      context: ..
-      dockerfile: 09-kisan-mitra/bot/Dockerfile
+      context: .
+      dockerfile: bot/Dockerfile
     image: kisan-mitra-bot
     environment:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}

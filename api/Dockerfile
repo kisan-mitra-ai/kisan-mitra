@@ -1,18 +1,18 @@
 # The gateway. It has no models: those run on the Space. Build from the repository root, or let
 # docker-compose.yml do it:
-#   docker build -f 09-kisan-mitra/api/Dockerfile -t kisan-mitra-gateway .
+#   docker build -f api/Dockerfile -t kisan-mitra-gateway .
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /srv
 
-COPY 09-kisan-mitra/api/requirements.txt ./requirements.txt
+COPY api/requirements.txt ./requirements.txt
 RUN pip install -r requirements.txt
 
-COPY src/common ./common
-COPY 09-kisan-mitra/src/__init__.py 09-kisan-mitra/src/contract.py 09-kisan-mitra/src/logs.py \
-    09-kisan-mitra/src/privacy.py ./src/
-COPY 09-kisan-mitra/api ./api
+COPY common ./common
+COPY src/__init__.py src/contract.py src/logs.py \
+    src/privacy.py ./src/
+COPY api ./api
 
 RUN useradd --create-home appuser && mkdir logs && chown appuser logs
 USER appuser
