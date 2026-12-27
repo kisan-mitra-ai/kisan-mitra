@@ -74,7 +74,7 @@ def test_the_check_before_the_upload(everything, tmp_path):
 
 
 def test_the_private_hindi_is_not_in_git():
-    ignored = (PROJECT.parent / ".gitignore").read_text("utf-8").splitlines()
+    ignored = (PROJECT / ".gitignore").read_text("utf-8").splitlines()
     assert "**/data/private/" in ignored
     assert not (schemes.DATA / "schemes" / "hindi.csv").exists()
 

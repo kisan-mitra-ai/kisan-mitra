@@ -1,5 +1,5 @@
 # Tests, demo, gateway and bot; the real models need requirements-models.txt too. On a machine with
-# an NVIDIA GPU, install the CUDA build of PyTorch first (see CONTRIBUTING.md).
+# an NVIDIA GPU, install the CUDA build of PyTorch first (https://pytorch.org/get-started/locally/).
 -r api/requirements.txt
 -r app/requirements.txt
 -r bot/requirements.txt

@@ -1,5 +1,5 @@
 # The real models: speech in, search, language model, speech out. CI doesn't install these.
-# On a machine with an NVIDIA GPU, install the CUDA build of PyTorch first (see CONTRIBUTING.md).
+# On a machine with an NVIDIA GPU, install the CUDA build of PyTorch first (https://pytorch.org/get-started/locally/).
 -r requirements.txt
 bitsandbytes>=0.45        # Qwen in 4-bit on a 4 GB laptop
 matplotlib>=3.9           # the plots in notebooks/01_engine_eval.ipynb

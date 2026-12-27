@@ -1,0 +1,41 @@
+# Model weights never go in git: push them to the Hugging Face Hub instead
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+*.onnx
+
+# Raw data and local outputs
+**/data/raw/
+# Text that follows documents which we may not publish
+**/data/private/
+outputs/
+build/
+dist/
+
+# Secrets
+.env
+.env.*
+
+# The log of the gateway
+/logs/
+
+# Voices of real people: the recordings stay on our own computers
+tests/golden/voice/*
+!tests/golden/voice/README.md
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

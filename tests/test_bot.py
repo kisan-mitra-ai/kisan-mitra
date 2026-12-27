@@ -5,6 +5,7 @@ import base64
 import threading
 
 import pytest
+
 from bot import texts
 from bot.gateway import GatewayError
 from bot.main import make
