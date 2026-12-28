@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import threading
+import time
 
 import pytest
 
@@ -78,12 +79,37 @@ def test_start_says_what_is_stored_and_how_to_delete(talk):
 
 def test_a_text_question_gets_text_and_a_voice_note(talk):
     talk.say(text="/start")
+    talk.wait("sendMessage")
     talk.say(text="केसीसी क्या है?")
     voice = talk.wait("sendVoice")[0]
     assert voice["voice"] == b"OggS-voice" and "1:0123456789abcdef" in voice["reply_markup"]
     assert talk.gateway.calls == [("ask", 777001, "text", "केसीसी क्या है?")]
     sent = [m["text"] for m in talk.wait("sendMessage", 2)]
+    assert sent[0] == texts.consent()
     assert "जवाब [KCC, 34]" in sent[1] and "rbi.org.in" in sent[1]
+
+
+@pytest.mark.parametrize("first", ["/start", "नमस्ते"])
+def test_no_question_is_processed_before_the_consent_text_has_arrived(talk, first):
+    arriving, arrived, answer = threading.Event(), threading.Event(), talk._answer
+
+    def slow(method, fields):
+        if fields.get("text") == texts.consent():
+            arriving.set()
+            arrived.wait(10)
+        return answer(method, fields)
+
+    talk._answer = slow
+    talk.say(text=first)
+    assert arriving.wait(10)
+    talk.say(text="केसीसी क्या है?")
+    time.sleep(0.5)  # enough for a bot that doesn't wait to pass the question on
+    early = list(talk.gateway.calls)
+    arrived.set()
+    talk.wait("sendVoice", 1 if first == "/start" else 2)
+    assert early == []
+    sent = [m["text"] for m in talk.wait("sendMessage")]
+    assert sent[0] == texts.consent() and sent.count(texts.consent()) == 1
 
 
 def test_a_voice_note_goes_to_the_gateway_and_we_show_what_we_heard(talk):

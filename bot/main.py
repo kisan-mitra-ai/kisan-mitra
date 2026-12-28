@@ -13,6 +13,7 @@ import logging
 import os
 import tempfile
 import time
+from collections import defaultdict
 from pathlib import Path
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions, Update
@@ -55,6 +56,7 @@ class Bot:
         self.gateway, self.consent = gateway, texts.consent(keeps_questions)
         # Who has seen the consent text since the start. After a restart they see it once more.
         self.informed: set[int] = set()
+        self.informing: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     def add_to(self, app: Application) -> None:
         private = filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE
@@ -70,8 +72,16 @@ class Bot:
         app.add_error_handler(self.failed)
 
     async def start(self, update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-        self.informed.add(update.effective_user.id)
-        await update.message.reply_text(self.consent)
+        await self.inform(update, again=True)
+
+    async def inform(self, update: Update, again: bool = False) -> None:
+        """Send the consent text. Messages are handled side by side, so the others of this person
+        wait here until it has arrived: no question is processed before that."""
+        user = update.effective_user.id
+        async with self.informing[user]:
+            if again or user not in self.informed:
+                await update.message.reply_text(self.consent)
+                self.informed.add(user)
 
     async def delete(self, update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
         user = update.effective_user.id
@@ -113,9 +123,7 @@ class Bot:
 
     async def answer(self, update: Update, kind: str, content) -> None:
         message, user = update.message, update.effective_user.id
-        if user not in self.informed:  # they skipped /start
-            self.informed.add(user)
-            await message.reply_text(self.consent)
+        await self.inform(update)  # they may have skipped /start
         async with busy(message):
             if kind != "text":
                 file = await content.get_file()
